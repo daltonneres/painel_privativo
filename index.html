@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel de Serviços</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080b10;
+      --surface: #0f1318;
+      --surface2: #131820;
+      --border: #1e2530;
+      --text: #e8edf5;
+      --muted: #5a6678;
+      --accent: #00e5a0;
+      --accent-dim: rgba(0,229,160,.1);
+      --accent-border: rgba(0,229,160,.2);
+      --danger: #ff5555;
+      --warning: #f5c542;
+      --info: #4eaaff;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-logo span {
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 13px;
+      color: var(--accent);
+    }
+
+    .header-actions { display: flex; gap: 10px; }
+
+    .btn { 
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: none;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      font-size: 14px;
+      transition: opacity .2s, transform .1s;
+    }
+    .btn:hover { opacity: .85; }
+    .btn:active { transform: scale(.97); }
+
+    .btn-primary { background: var(--accent); color: #000; }
+    .btn-ghost   { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+    .btn-danger  { background: rgba(255,85,85,.15); color: var(--danger); border: 1px solid rgba(255,85,85,.2); }
+    .btn-warn    { background: rgba(245,197,66,.15); color: var(--warning); border: 1px solid rgba(245,197,66,.2); }
+    .btn-sm      { padding: 5px 10px; font-size: 13px; }
+
+    /* ── LAYOUT ── */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 20px;
+    }
+
+    /* ── CARDS FINANCEIRO ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+
+    .stat-card .label {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .stat-card .value {
+      font-family: 'Syne', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .stat-card.accent .value { color: var(--accent); }
+    .stat-card.warn   .value { color: var(--warning); }
+    .stat-card.info   .value { color: var(--info); }
+    .stat-card.muted  .value { color: var(--muted); }
+
+    /* ── PANELS ── */
+    .panels {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    @media (max-width: 900px) {
+      .panels { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+    }
+
+    .panel-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ── FORM ── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-grid .full { grid-column: 1 / -1; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12px; color: var(--muted); letter-spacing: .02em; }
+
+    input, select, textarea {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      transition: border-color .2s;
+      outline: none;
+      width: 100%;
+    }
+
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    input::placeholder, textarea::placeholder { color: var(--muted); }
+
+    select option { background: #0f1318; }
+
+    /* ── SECTION HEADER ── */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* ── FILTERS ── */
+    .filters {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 22px;
+      margin-bottom: 16px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+
+    .filters .field { min-width: 160px; flex: 1; }
+
+    /* ── TABLE ── */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    thead { background: var(--surface2); }
+
+    th {
+      padding: 12px 14px;
+      text-align: left;
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 12px;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 13px 14px;
+      border-top: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:hover { background: rgba(255,255,255,.02); }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .badge-pago    { background: rgba(0,229,160,.12); color: var(--accent); }
+    .badge-pendente{ background: rgba(245,197,66,.12); color: var(--warning); }
+
+    /* ── PERÍODO ── */
+    .period-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 28px;
+    }
+
+    .period-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .period-item { display: flex; flex-direction: column; gap: 4px; }
+    .period-item .label { font-size: 12px; color: var(--muted); }
+    .period-item .val { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; }
+    .period-item .val.green { color: var(--accent); }
+    .period-item .val.yellow { color: var(--warning); }
+    .period-item .val.blue { color: var(--info); }
+
+    .period-form {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+
+    .period-form .field { flex: 1; min-width: 140px; }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.75);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px;
+      width: 100%;
+      animation: fadeUp .25s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-edit { max-width: 460px; }
+    .modal-clients { max-width: 680px; }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .modal-header h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 20px;
+      cursor: pointer;
+      line-height: 1;
+      padding: 2px;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+      justify-content: flex-end;
+    }
+
+    /* ── EMPTY ── */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--accent);
+      color: #000;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      z-index: 9999;
+      transform: translateY(60px);
+      opacity: 0;
+      transition: all .3s ease;
+      pointer-events: none;
+    }
+
+    #toast.show { transform: translateY(0); opacity: 1; }
+
+    /* ── MOBILE ── */
+    @media (max-width: 640px) {
+      header { padding: 0 16px; }
+      main { padding: 16px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .filters { flex-direction: column; }
+      th, td { padding: 10px; font-size: 13px; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .header-logo span { display: none; }
+
+      /* Scroll horizontal na tabela */
+      .table-wrap { overflow-x: auto; }
+    }
+
+    @media (max-width: 400px) {
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-logo">
+      📋 Painel <span>Privado</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-ghost" onclick="abrirModalClientes()">👥 Clientes</button>
+      <button class="btn btn-danger" onclick="logout()">Sair</button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- CARDS FINANCEIROS -->
+    <div class="stats-grid">
+      <div class="stat-card accent">
+        <div class="label">Total Faturado</div>
+        <div class="value" id="total">R$ 0,00</div>
+      </div>
+      <div class="stat-card accent">
+        <div class="label">Total Pago</div>
+        <div class="value" id="resumoPago">R$ 0,00</div>
+      </div>
+      <div class="stat-card warn">
+        <div class="label">Pendente</div>
+        <div class="value" id="resumoPendente">R$ 0,00</div>
+      </div>
+      <div class="stat-card info">
+        <div class="label">Nubank</div>
+        <div class="value" id="totalBB">R$ 0,00</div>
+      </div>
+      <div class="stat-card info">
+        <div class="label">Itaú</div>
+        <div class="value" id="totalInter">R$ 0,00</div>
+      </div>
+      <div class="stat-card info">
+        <div class="label">Bradesco</div>
+        <div class="value" id="totalBradesco">R$ 0,00</div>
+      </div>
+    </div>
+
+    <!-- FORMULÁRIOS -->
+    <div class="panels">
+      <!-- Cadastrar Cliente -->
+      <div class="panel">
+        <div class="panel-title">👤 Novo Cliente</div>
+        <form id="form-cliente">
+          <div class="form-grid">
+            <div class="field full">
+              <label>Nome *</label>
+              <input type="text" id="nome" placeholder="Nome completo" required>
+            </div>
+            <div class="field">
+              <label>Telefone</label>
+              <input type="text" id="telefone" placeholder="(00) 00000-0000">
+            </div>
+            <div class="field">
+              <label>E-mail</label>
+              <input type="email" id="email" placeholder="email@exemplo.com">
+            </div>
+            <div class="field full">
+              <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">+ Cadastrar Cliente</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Registrar Serviço -->
+      <div class="panel">
+        <div class="panel-title">🧾 Registrar Serviço</div>
+        <form id="form-servico">
+          <div class="form-grid">
+            <div class="field">
+              <label>Cliente *</label>
+              <select id="clienteSelect" required></select>
+            </div>
+            <div class="field">
+              <label>Serviço *</label>
+              <select id="servicoSelect" required></select>
+            </div>
+            <div class="field">
+              <label>Valor (R$) *</label>
+              <input type="number" id="valor" placeholder="0,00" step="0.01" min="0" required>
+            </div>
+            <div class="field">
+              <label>Status</label>
+              <select id="status">
+                <option value="Pago">Pago</option>
+                <option value="Pendente">Pendente</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Banco *</label>
+              <select id="banco" required>
+                <option value="Selecionar">Selecionar</option>
+                <option value="Nubank">Nubank</option>
+                <option value="Itaú">Itaú</option>
+                <option value="Bradesco">Bradesco</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Forma de Pagamento *</label>
+              <select id="formaPagamento" required>
+                <option value="Selecionar">Selecionar</option>
+                <option value="Pix">Pix</option>
+                <option value="Cartão">Cartão</option>
+                <option value="Dinheiro">Dinheiro</option>
+                <option value="Transferência">Transferência</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label>Observação</label>
+              <input type="text" id="obs" placeholder="Opcional...">
+            </div>
+            <div class="field full">
+              <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">💾 Salvar Serviço</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- RELATÓRIO POR PERÍODO -->
+    <div class="period-section">
+      <div class="panel-title">📊 Relatório por Período</div>
+      <div class="period-form">
+        <div class="field">
+          <label>De</label>
+          <input type="date" id="dataInicio">
+        </div>
+        <div class="field">
+          <label>Até</label>
+          <input type="date" id="dataFim">
+        </div>
+        <button class="btn btn-ghost" onclick="gerarRelatorio()">📈 Gerar</button>
+        <button class="btn btn-ghost" onclick="limparRelatorio()">✕ Limpar</button>
+      </div>
+      <div class="period-grid" id="periodoResultado" style="display:none;">
+        <div class="period-item">
+          <span class="label">Pago no período</span>
+          <span class="val green" id="relPago">R$ 0,00</span>
+        </div>
+        <div class="period-item">
+          <span class="label">Pendente no período</span>
+          <span class="val yellow" id="relPendente">R$ 0,00</span>
+        </div>
+        <div class="period-item">
+          <span class="label">Serviços realizados</span>
+          <span class="val blue" id="relQtd">0</span>
+        </div>
+        <div class="period-item">
+          <span class="label">Nubank no período</span>
+          <span class="val blue" id="relBB">R$ 0,00</span>
+        </div>
+        <div class="period-item">
+          <span class="label">Itaú no período</span>
+          <span class="val" id="relInter">R$ 0,00</span>
+        </div>
+        <div class="period-item">
+          <span class="label">Bradesco no período</span>
+          <span class="val" id="relBradesco">R$ 0,00</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTÓRICO -->
+    <div class="filters">
+      <div class="field">
+        <label>Buscar</label>
+        <input type="text" id="buscar" placeholder="Cliente ou serviço...">
+      </div>
+      <div class="field">
+        <label>Filtrar cliente</label>
+        <select id="filtroCliente"></select>
+      </div>
+      <div class="field">
+        <label>Filtrar banco</label>
+        <select id="filtroBanco">
+          <option value="">Todos</option>
+          <option value="Nubank">Nubank</option>
+          <option value="Itaú">Itaú</option>
+          <option value="Bradesco">Bradesco</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <div class="section-title">📋 Histórico de Serviços</div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Cliente</th>
+            <th>Serviço</th>
+            <th>Valor</th>
+            <th>Status</th>
+            <th>Data</th>
+            <th>Banco</th>
+            <th>Pagamento</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="lista"></tbody>
+      </table>
+    </div>
+
+  </main>
+
+  <!-- MODAL EDITAR SERVIÇO -->
+  <div class="modal-overlay" id="modalEditar">
+    <div class="modal modal-edit">
+      <div class="modal-header">
+        <h3>✏️ Editar Serviço</h3>
+        <button class="modal-close" onclick="fecharModal()">×</button>
+      </div>
+      <input type="hidden" id="editId">
+      <div class="form-grid">
+        <div class="field">
+          <label>Cliente</label>
+          <select id="editCliente"></select>
+        </div>
+        <div class="field">
+          <label>Serviço</label>
+          <select id="editServico"></select>
+        </div>
+        <div class="field">
+          <label>Valor (R$)</label>
+          <input type="number" id="editValor" step="0.01">
+        </div>
+        <div class="field">
+          <label>Status</label>
+          <select id="editStatus">
+            <option value="Pago">Pago</option>
+            <option value="Pendente">Pendente</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Banco</label>
+          <select id="editBanco">
+            <option value="">Selecionar</option>
+            <option value="Nubank">Nubank</option>
+            <option value="Itaú">Itaú</option>
+            <option value="Bradesco">Bradesco</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Forma de Pagamento</label>
+          <select id="editFormaPagamento">
+            <option value="">Selecionar</option>
+            <option value="Pix">Pix</option>
+            <option value="Cartão">Cartão</option>
+            <option value="Dinheiro">Dinheiro</option>
+            <option value="Transferência">Transferência</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>Observação</label>
+          <input type="text" id="editObs" placeholder="Opcional...">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+        <button class="btn btn-primary" onclick="salvarEdicao()">💾 Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CLIENTES -->
+  <div class="modal-overlay" id="modalClientes">
+    <div class="modal modal-clients">
+      <div class="modal-header">
+        <h3>👥 Clientes Cadastrados</h3>
+        <button class="modal-close" onclick="fecharModalClientes()">×</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>Telefone</th>
+              <th>E-mail</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="listaClientes"></tbody>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="fecharModalClientes()">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast">✅ Operação realizada!</div>
+
+  <script>
+    // ── AUTH ──
+    if (localStorage.getItem('logado') !== 'true') {
+      window.location.href = 'login.html';
+    }
+
+    // ── DADOS ──
+    let clientes = JSON.parse(localStorage.getItem('clientes')) || [];
+    let servicos = JSON.parse(localStorage.getItem('servicosPrestados')) || [];
+
+    const servicosCatalogo = [
+      "Desenvolvimento de Sites",
+      "Landing Pages",
+      "Desenvolvimento de Sistemas",
+      "Desenvolvimento de Games",
+      "Automação & Chatbots",
+      "Design Gráfico & Identidade",
+      "Banco de Dados",
+      "Coleta de Leads",
+      "Acessibilidade Digital",
+      "Formatação & Suporte Técnico",
+      "Remoção de Vírus & Apps Fantasmas",
+      "Desbloqueio e Recuperação de Android",
+      "Formatação & Atualização de Sistema",
+      "Reset e Recuperação de iPhone",
+      "Desenvolvimento de App"
+    ];
+
+    // ── TOAST ──
+    function toast(msg = '✅ Salvo!') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    // ── SAVE ──
+    function salvar() {
+      localStorage.setItem('clientes', JSON.stringify(clientes));
+      localStorage.setItem('servicosPrestados', JSON.stringify(servicos));
+    }
+
+    // ── FORMAT ──
+    function brl(v) {
+      return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    // ── SELECTS ──
+    function carregarSelects() {
+      const opts = clientes.map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
+      document.getElementById('clienteSelect').innerHTML = opts;
+      document.getElementById('editCliente').innerHTML = opts;
+
+      const sOpts = servicosCatalogo.map(s => `<option value="${s}">${s}</option>`).join('');
+      document.getElementById('servicoSelect').innerHTML = sOpts;
+      document.getElementById('editServico').innerHTML = sOpts;
+    }
+
+    function carregarFiltroClientes() {
+      document.getElementById('filtroCliente').innerHTML =
+        `<option value="">Todos</option>` +
+        clientes.map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
+    }
+
+    // ── RENDER TABELA ──
+    function renderizar(dados = servicos) {
+      const tbody = document.getElementById('lista');
+
+      if (!dados.length) {
+        tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state">Nenhum serviço encontrado.</div></td></tr>`;
+      } else {
+        tbody.innerHTML = dados.map(s => {
+          const c = clientes.find(cl => cl.id == s.clienteId);
+          const badge = s.status === 'Pago'
+            ? `<span class="badge badge-pago">Pago</span>`
+            : `<span class="badge badge-pendente">Pendente</span>`;
+          return `
+            <tr>
+              <td><strong>${c?.nome || '—'}</strong></td>
+              <td>${s.servico}</td>
+              <td>${brl(s.valor)}</td>
+              <td>${badge}</td>
+              <td>${s.data}</td>
+              <td>${s.banco || '—'}</td>
+              <td>${s.formaPagamento || '—'}</td>
+              <td style="white-space:nowrap;">
+                <button class="btn btn-warn btn-sm" onclick="editarServico(${s.id})">✏️</button>
+                <button class="btn btn-danger btn-sm" onclick="excluirServico(${s.id})">🗑️</button>
+              </td>
+            </tr>`;
+        }).join('');
+      }
+
+      // Totais
+      const pagos = dados.filter(s => s.status === 'Pago');
+      const pendentes = dados.filter(s => s.status === 'Pendente');
+
+      const total = pagos.reduce((t, s) => t + s.valor, 0);
+      const pend  = pendentes.reduce((t, s) => t + s.valor, 0);
+      const bb    = pagos.filter(s => s.banco === "Nubank").reduce((t, s) => t + s.valor, 0);
+      const itau  = pagos.filter(s => s.banco === "Itaú").reduce((t, s) => t + s.valor, 0);
+      const brad  = pagos.filter(s => s.banco === "Bradesco").reduce((t, s) => t + s.valor, 0);
+      
+
+      document.getElementById('total').textContent        = brl(total);
+      document.getElementById('resumoPago').textContent   = brl(total);
+      document.getElementById('resumoPendente').textContent = brl(pend);
+      document.getElementById('totalBB').textContent      = brl(bb);
+      document.getElementById('totalInter').textContent   = brl(itau);
+      document.getElementById('totalBradesco').textContent = brl(brad);
+      
+    }
+
+    // ── FILTROS ──
+    function aplicarFiltros() {
+      let dados = [...servicos];
+      const fc = document.getElementById('filtroCliente').value;
+      const fb = document.getElementById('filtroBanco').value;
+      const busca = document.getElementById('buscar').value.toLowerCase().trim();
+
+      if (fc) dados = dados.filter(s => s.clienteId == fc);
+      if (fb) dados = dados.filter(s => s.banco === fb);
+      if (busca) {
+        dados = dados.filter(s => {
+          const c = clientes.find(cl => cl.id == s.clienteId);
+          return s.servico.toLowerCase().includes(busca) || (c?.nome || '').toLowerCase().includes(busca);
+        });
+      }
+      renderizar(dados);
+    }
+
+    document.getElementById('filtroCliente').addEventListener('change', aplicarFiltros);
+    document.getElementById('filtroBanco').addEventListener('change', aplicarFiltros);
+    document.getElementById('buscar').addEventListener('input', aplicarFiltros);
+
+    // ── FORM CLIENTE ──
+    document.getElementById('form-cliente').addEventListener('submit', e => {
+      e.preventDefault();
+      clientes.push({
+        id: Date.now(),
+        nome: document.getElementById('nome').value,
+        telefone: document.getElementById('telefone').value,
+        email: document.getElementById('email').value
+      });
+      salvar();
+      carregarSelects();
+      carregarFiltroClientes();
+      e.target.reset();
+      toast('👤 Cliente cadastrado!');
+    });
+
+    // ── FORM SERVIÇO ──
+    document.getElementById('form-servico').addEventListener('submit', e => {
+      e.preventDefault();
+      servicos.push({
+        id: Date.now(),
+        clienteId: document.getElementById('clienteSelect').value,
+        servico: document.getElementById('servicoSelect').value,
+        valor: Number(document.getElementById('valor').value),
+        status: document.getElementById('status').value,
+        banco: document.getElementById('banco').value,
+        formaPagamento: document.getElementById('formaPagamento').value,
+        obs: document.getElementById('obs').value,
+        data: new Date().toLocaleDateString('pt-BR'),
+        dataISO: new Date().toISOString().split('T')[0]
+      });
+      salvar();
+      renderizar();
+      e.target.reset();
+      toast('✅ Serviço registrado!');
+    });
+
+    // ── EDITAR SERVIÇO ──
+    function editarServico(id) {
+      const s = servicos.find(i => i.id === id);
+      document.getElementById('editId').value = s.id;
+      document.getElementById('editCliente').value = s.clienteId;
+      document.getElementById('editServico').value = s.servico;
+      document.getElementById('editValor').value = s.valor;
+      document.getElementById('editStatus').value = s.status;
+      document.getElementById('editBanco').value = s.banco || '';
+      document.getElementById('editFormaPagamento').value = s.formaPagamento || '';
+      document.getElementById('editObs').value = s.obs || '';
+      document.getElementById('modalEditar').classList.add('open');
+    }
+
+    function salvarEdicao() {
+      const id = Number(document.getElementById('editId').value);
+      const i = servicos.findIndex(s => s.id === id);
+      servicos[i] = {
+        ...servicos[i],
+        clienteId: document.getElementById('editCliente').value,
+        servico: document.getElementById('editServico').value,
+        valor: Number(document.getElementById('editValor').value),
+        status: document.getElementById('editStatus').value,
+        banco: document.getElementById('editBanco').value,
+        formaPagamento: document.getElementById('editFormaPagamento').value,
+        obs: document.getElementById('editObs').value
+      };
+      salvar();
+      fecharModal();
+      renderizar();
+      toast('✅ Serviço atualizado!');
+    }
+
+    function fecharModal() {
+      document.getElementById('modalEditar').classList.remove('open');
+    }
+
+    function excluirServico(id) {
+      if (!confirm('Confirma exclusão do serviço?')) return;
+      servicos.splice(servicos.findIndex(s => s.id === id), 1);
+      salvar();
+      renderizar();
+      toast('🗑️ Serviço excluído.');
+    }
+
+    // ── MODAL CLIENTES ──
+    function abrirModalClientes() {
+      const tbody = document.getElementById('listaClientes');
+      if (!clientes.length) {
+        tbody.innerHTML = `<tr><td colspan="4"><div class="empty-state">Nenhum cliente cadastrado.</div></td></tr>`;
+      } else {
+        tbody.innerHTML = clientes.map(c => `
+          <tr>
+            <td>${c.nome}</td>
+            <td>${c.telefone || '—'}</td>
+            <td>${c.email || '—'}</td>
+            <td style="white-space:nowrap;">
+              <button class="btn btn-warn btn-sm" onclick="editarCliente(${c.id})">✏️</button>
+              <button class="btn btn-danger btn-sm" onclick="excluirCliente(${c.id})">🗑️</button>
+            </td>
+          </tr>`).join('');
+      }
+      document.getElementById('modalClientes').classList.add('open');
+    }
+
+    function fecharModalClientes() {
+      document.getElementById('modalClientes').classList.remove('open');
+    }
+
+    function editarCliente(id) {
+      const c = clientes.find(c => c.id === id);
+      const nome = prompt('Nome:', c.nome);
+      if (nome !== null) c.nome = nome || c.nome;
+      const tel = prompt('Telefone:', c.telefone || '');
+      if (tel !== null) c.telefone = tel;
+      const email = prompt('E-mail:', c.email || '');
+      if (email !== null) c.email = email;
+      salvar();
+      carregarSelects();
+      carregarFiltroClientes();
+      renderizar();
+      abrirModalClientes();
+      toast('👤 Cliente atualizado!');
+    }
+
+    function excluirCliente(id) {
+      if (!confirm('Excluir cliente e todos os serviços vinculados?')) return;
+      for (let i = servicos.length - 1; i >= 0; i--) {
+        if (servicos[i].clienteId == id) servicos.splice(i, 1);
+      }
+      clientes.splice(clientes.findIndex(c => c.id === id), 1);
+      salvar();
+      carregarSelects();
+      carregarFiltroClientes();
+      renderizar();
+      abrirModalClientes();
+      toast('🗑️ Cliente excluído.');
+    }
+
+    // ── RELATÓRIO ──
+    function gerarRelatorio() {
+      const ini = document.getElementById('dataInicio').value;
+      const fim = document.getElementById('dataFim').value;
+      if (!ini || !fim) { alert('Selecione as datas.'); return; }
+
+      const filtrados = servicos.filter(s => s.dataISO >= ini && s.dataISO <= fim);
+      const pagos   = filtrados.filter(s => s.status === 'Pago');
+      const pend    = filtrados.filter(s => s.status === 'Pendente');
+
+      document.getElementById('relPago').textContent    = brl(pagos.reduce((t, s) => t + s.valor, 0));
+      document.getElementById('relPendente').textContent = brl(pend.reduce((t, s) => t + s.valor, 0));
+      document.getElementById('relQtd').textContent      = filtrados.length;
+      document.getElementById('relBB').textContent        = brl(pagos.filter(s => s.banco === 'Nubank').reduce((t, s) => t + s.valor, 0));
+      document.getElementById('relInter').textContent     = brl(pagos.filter(s => s.banco === 'Itaú').reduce((t, s) => t + s.valor, 0));
+      document.getElementById('relBradesco').textContent  = brl(pagos.filter(s => s.banco === 'Bradesco').reduce((t, s) => t + s.valor, 0));
+
+      document.getElementById('periodoResultado').style.display = 'grid';
+    }
+
+    function limparRelatorio() {
+      document.getElementById('dataInicio').value = '';
+      document.getElementById('dataFim').value = '';
+      document.getElementById('periodoResultado').style.display = 'none';
+    }
+
+    // ── LOGOUT ──
+    function logout() {
+      if (!confirm('Sair do painel?')) return;
+      localStorage.removeItem('logado');
+      window.location.href = 'login.html';
+    }
+
+    // Fechar modais clicando fora
+    document.getElementById('modalEditar').addEventListener('click', function(e) {
+      if (e.target === this) fecharModal();
+    });
+    document.getElementById('modalClientes').addEventListener('click', function(e) {
+      if (e.target === this) fecharModalClientes();
+    });
+
+    // ── INIT ──
+    carregarSelects();
+    carregarFiltroClientes();
+    renderizar();
+  </script>
+</body>
+</html>
